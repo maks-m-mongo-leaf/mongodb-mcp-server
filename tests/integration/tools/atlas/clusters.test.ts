@@ -13,6 +13,34 @@ import {
 import { afterAll, beforeAll, describe, expect, it, vitest } from "vitest";
 
 describeWithAtlas("clusters", (integration) => {
+    // Metadata-only checks live outside `withProject` so they don't depend on the
+    // service account having org-level project-creator permissions.
+    describe("atlas-create-cluster metadata", () => {
+        it("should have correct metadata", async () => {
+            const { tools } = await integration.mcpClient().listTools();
+            const createCluster = tools.find((tool) => tool.name === "atlas-create-cluster");
+
+            expectDefined(createCluster);
+            expect(createCluster.inputSchema.type).toBe("object");
+            expectDefined(createCluster.inputSchema.properties);
+            expect(createCluster.inputSchema.properties).toHaveProperty("projectId");
+            expect(createCluster.inputSchema.properties).toHaveProperty("body");
+        });
+    });
+
+    describe("atlas-delete-cluster metadata", () => {
+        it("should have correct metadata", async () => {
+            const { tools } = await integration.mcpClient().listTools();
+            const deleteClusterTool = tools.find((tool) => tool.name === "atlas-delete-cluster");
+
+            expectDefined(deleteClusterTool);
+            expect(deleteClusterTool.inputSchema.type).toBe("object");
+            expectDefined(deleteClusterTool.inputSchema.properties);
+            expect(deleteClusterTool.inputSchema.properties).toHaveProperty("projectId");
+            expect(deleteClusterTool.inputSchema.properties).toHaveProperty("clusterName");
+        });
+    });
+
     withProject(integration, ({ getProjectId, getIpAddress }) => {
         const clusterName = "ClusterTest-" + randomId();
 
@@ -24,36 +52,39 @@ describeWithAtlas("clusters", (integration) => {
             }
         });
 
-        describe("atlas-create-free-cluster", () => {
-            it("should have correct metadata", async () => {
-                const { tools } = await integration.mcpClient().listTools();
-                const createFreeCluster = tools.find((tool) => tool.name === "atlas-create-free-cluster");
-
-                expectDefined(createFreeCluster);
-                expect(createFreeCluster.inputSchema.type).toBe("object");
-                expectDefined(createFreeCluster.inputSchema.properties);
-                expect(createFreeCluster.inputSchema.properties).toHaveProperty("projectId");
-                expect(createFreeCluster.inputSchema.properties).toHaveProperty("name");
-                expect(createFreeCluster.inputSchema.properties).toHaveProperty("region");
-            });
-
-            it("should create a free cluster and add current IP to access list", async () => {
+        describe("atlas-create-cluster", () => {
+            it("should create an M0 cluster and add current IP to access list", async () => {
                 const projectId = getProjectId();
                 const session = integration.mcpServer().session;
 
                 const response = await integration.mcpClient().callTool({
-                    name: "atlas-create-free-cluster",
+                    name: "atlas-create-cluster",
                     arguments: {
                         projectId,
-                        name: clusterName,
-                        region: "US_EAST_1",
+                        body: {
+                            name: clusterName,
+                            clusterType: "REPLICASET",
+                            replicationSpecs: [
+                                {
+                                    zoneName: "Zone 1",
+                                    regionConfigs: [
+                                        {
+                                            providerName: "TENANT",
+                                            backingProviderName: "AWS",
+                                            regionName: "US_EAST_1",
+                                            electableSpecs: { instanceSize: "M0" },
+                                        },
+                                    ],
+                                },
+                            ],
+                            terminationProtectionEnabled: false,
+                        },
                     },
                 });
                 const content = getResponseContent(response.content);
                 expect(content).toContain("Cluster");
                 expect(content).toContain(clusterName);
-                expect(content).toContain("has been created");
-                expect(content).toContain("US_EAST_1");
+                expect(content).toContain("creation requested");
 
                 assertApiClientIsAvailable(session);
                 // Check that the current IP is present in the access list

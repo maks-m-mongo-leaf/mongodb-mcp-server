@@ -318,6 +318,23 @@ export class CreateAccessListTool extends AtlasToolBase {
     static toolName: string;
 }
 
+// @public (undocumented)
+export class CreateClusterTool extends AtlasToolBase {
+    // (undocumented)
+    argsShape: {
+        projectId: ZodString;
+        body: ZodRecord<ZodString, ZodUnknown>;
+    };
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    protected execute(input: ToolArgs<typeof CreateClusterTool.argsShape>): Promise<CallToolResult>;
+    // (undocumented)
+    static operationType: OperationType;
+    // (undocumented)
+    static toolName: string;
+}
+
 // Warning: (ae-forgotten-export) The symbol "CreateCollectionOutputSchema" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
@@ -386,24 +403,6 @@ export class CreateDeploymentTool extends AtlasLocalToolBase {
     protected executeWithAtlasLocalClient(input: ToolArgs<typeof CreateDeploymentTool.argsShape>, input2: {
         client: Client;
     }): Promise<CallToolResult>;
-    // (undocumented)
-    static operationType: OperationType;
-    // (undocumented)
-    static toolName: string;
-}
-
-// @public (undocumented)
-export class CreateFreeClusterTool extends AtlasToolBase {
-    // (undocumented)
-    argsShape: {
-        projectId: ZodString;
-        name: ZodString;
-        region: ZodDefault<ZodString>;
-    };
-    // (undocumented)
-    description: string;
-    // (undocumented)
-    protected execute(input: ToolArgs<typeof CreateFreeClusterTool.argsShape>): Promise<CallToolResult>;
     // (undocumented)
     static operationType: OperationType;
     // (undocumented)
@@ -540,6 +539,23 @@ export class DbStatsTool extends MongoDBToolBase {
     outputSchema: {
         stats: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     };
+    // (undocumented)
+    static toolName: string;
+}
+
+// @public (undocumented)
+export class DeleteClusterTool extends AtlasToolBase {
+    // (undocumented)
+    argsShape: {
+        projectId: ZodString;
+        clusterName: ZodString;
+    };
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    protected execute(input: ToolArgs<typeof DeleteClusterTool.argsShape>): Promise<CallToolResult>;
+    // (undocumented)
+    static operationType: OperationType;
     // (undocumented)
     static toolName: string;
 }
@@ -1646,6 +1662,24 @@ export type ToolResult<OutputSchema extends ZodRawShape | undefined = undefined>
     }[];
     isError?: boolean;
 };
+
+// @public (undocumented)
+export class UpdateClusterTool extends AtlasToolBase {
+    // (undocumented)
+    argsShape: {
+        projectId: ZodString;
+        clusterName: ZodString;
+        body: ZodRecord<ZodString, ZodUnknown>;
+    };
+    // (undocumented)
+    description: string;
+    // (undocumented)
+    protected execute(input: ToolArgs<typeof UpdateClusterTool.argsShape>): Promise<CallToolResult>;
+    // (undocumented)
+    static operationType: OperationType;
+    // (undocumented)
+    static toolName: string;
+}
 
 // Warning: (ae-forgotten-export) The symbol "UpdateManyOutputSchema" needs to be exported by the entry point index.d.ts
 //

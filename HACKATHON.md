@@ -21,7 +21,7 @@ src/
 │   │   ├── atlasTool.ts            # AtlasToolBase — extend this for Atlas API tools
 │   │   ├── tools.ts                # Re-exports every Atlas tool (add yours here)
 │   │   ├── create/
-│   │   │   ├── createFreeCluster.ts    # Reference implementation for the hackathon
+│   │   │   ├── createCluster.ts        # Reference implementation for the hackathon (generic create)
 │   │   │   └── ...
 │   │   └── read/
 │   └── mongodb/                    # Data-plane tools (non-relevant for cluster creation)
@@ -37,8 +37,8 @@ Key files to read before coding:
 
 - [src/tools/tool.ts](src/tools/tool.ts) — `ToolBase`, `argsShape`, `execute`, `resolveTelemetryMetadata`
 - [src/tools/atlas/atlasTool.ts](src/tools/atlas/atlasTool.ts) — `AtlasToolBase` adds `this.apiClient` and Atlas-specific error handling
-- [src/tools/atlas/create/createFreeCluster.ts](src/tools/atlas/create/createFreeCluster.ts) — the canonical cluster-creation example
-- [src/common/atlas/apiClient.ts](src/common/atlas/apiClient.ts) — typed Atlas API methods (`createCluster`, `getCluster`, ...)
+- [src/tools/atlas/create/createCluster.ts](src/tools/atlas/create/createCluster.ts) — the canonical cluster-creation example (thin wrapper over the Atlas v2 schema)
+- [src/common/atlas/apiClient.ts](src/common/atlas/apiClient.ts) — typed Atlas API methods (`createCluster`, `updateCluster`, `getCluster`, ...)
 
 ---
 
@@ -48,7 +48,7 @@ Every tool extends `ToolBase` (or more specifically `AtlasToolBase` for Atlas AP
 
 | Member | Purpose |
 | --- | --- |
-| `static toolName` | MCP tool ID (kebab-case, globally unique, e.g. `atlas-create-free-cluster`) |
+| `static toolName` | MCP tool ID (kebab-case, globally unique, e.g. `atlas-create-cluster`) |
 | `static category` | `"atlas" \| "atlas-local" \| "mongodb" \| "assistant"` — used for bulk enable/disable |
 | `static operationType` | `"metadata" \| "read" \| "create" \| "update" \| "delete" \| "connect"` — governs `readOnly` mode and destructive-hint annotations |
 | `description` | Human text shown to the LLM; make it action-oriented |
@@ -72,7 +72,7 @@ For cluster-creation variants, put new tools under [src/tools/atlas/create/](src
 
 ### 3.2 Write the tool class
 
-Use [createFreeCluster.ts](src/tools/atlas/create/createFreeCluster.ts) as the template, and mirror the `body` shape against the reference payloads in [hackathon-examples/](hackathon-examples/) (see §4.3). Minimal skeleton:
+Use [createCluster.ts](src/tools/atlas/create/createCluster.ts) as the template, and mirror the `body` shape against the reference payloads in [hackathon-examples/](hackathon-examples/) (see §4.3). Minimal skeleton:
 
 ```ts
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";

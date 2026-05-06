@@ -162,6 +162,7 @@ export class ApiClient {
     startStreamProcessorWith(options: FetchOptions<operations["startGroupStreamProcessorWith"]>): Promise<void>;
     // (undocumented)
     stopStreamProcessor(options: FetchOptions<operations["stopGroupStreamProcessor"]>): Promise<void>;
+    updateCluster(groupId: string, clusterName: string, body: Partial<components["schemas"]["ClusterDescription20240805"]>): Promise<components["schemas"]["ClusterDescription20240805"]>;
     // (undocumented)
     updateStreamConnection(options: FetchOptions<operations["updateGroupStreamConnection"]>): Promise<components["schemas"]["StreamsConnection"]>;
     // (undocumented)
